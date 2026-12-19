@@ -27,7 +27,7 @@ button:disabled{opacity:.45}
 </head>
 <body>
 <main>
-<header><div><h1>HENSHIN CAM</h1><div class="sub">VULCAN / SHOOTING WOLF CONCEPT</div></div><div class="version">PROTOTYPE 20</div></header>
+<header><div><h1>HENSHIN CAM</h1><div class="sub">VULCAN / SHOOTING WOLF CONCEPT</div></div><div class="version">PROTOTYPE 21</div></header>
 <div class="stage" id="stage">
 <video id="video" autoplay playsinline muted></video>
 <canvas id="fx"></canvas>
@@ -109,8 +109,8 @@ const black=new THREE.MeshStandardMaterial({color:0x11151c,roughness:.4});
 const silver=new THREE.MeshStandardMaterial({color:0x9bd4e9,roughness:.32,metalness:.25});
 function ell(rx,ry,rz,y,mat){const m=new THREE.Mesh(new THREE.SphereGeometry(1,64,40),mat);m.scale.set(rx,ry,rz);m.position.y=y;helmet.add(m);return m;}
 const shell=ell(.60,.69,.54,.025,white);
-const sp=shell.geometry.attributes.position;for(let i=0;i<sp.count;i++){const y=sp.getY(i),f=1+.07*Math.max(0,y)*(1-Math.abs(y));sp.setX(i,sp.getX(i)*f);sp.setZ(i,sp.getZ(i)*f);}sp.needsUpdate=true;shell.geometry.computeVertexNormals();
-ell(.34,.048,.32,-.60,black);
+const sp=shell.geometry.attributes.position;for(let i=0;i<sp.count;i++){const y=sp.getY(i),f=1+.16*Math.max(0,y)*(1-Math.abs(y))-.10*Math.max(0,-y);sp.setX(i,sp.getX(i)*f);sp.setZ(i,sp.getZ(i)*f);}sp.needsUpdate=true;shell.geometry.computeVertexNormals();
+ell(.35,.035,.33,-.59,black);
 const texCanvas=document.createElement('canvas');texCanvas.width=texCanvas.height=256;const t=texCanvas.getContext('2d');t.fillStyle='#124d78';t.fillRect(0,0,256,256);for(let j=-1;j<19;j++)for(let i=-1;i<19;i++){const x=i*16+(j%2)*8,y=j*14;const g=t.createRadialGradient(x-2,y-3,0,x,y,9);g.addColorStop(0,'#a6eaff');g.addColorStop(.45,'#389fce');g.addColorStop(1,'#155a88');t.fillStyle=g;t.strokeStyle='#195b83';t.lineWidth=1;t.beginPath();for(let k=0;k<6;k++){const a=Math.PI/3*k+Math.PI/6;const px=x+9*Math.cos(a),py=y+9*Math.sin(a);if(k===0)t.moveTo(px,py);else t.lineTo(px,py);}t.closePath();t.fill();t.stroke();}const tex=new THREE.CanvasTexture(texCanvas);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
 const lens=new THREE.MeshStandardMaterial({map:tex,color:0xffffff,roughness:.4,emissive:0x15618b,emissiveIntensity:.18});
 // Reference coordinates are traced approximately from the supplied frontal photograph.
@@ -143,12 +143,14 @@ for(const flip of [false,true]){
  panel([[128,307],[164,325],[183,314],[216,357],[208,380],[165,345]],red,.090,flip,.012);
  panel([[143,373],[183,388],[220,425],[249,480],[205,467],[169,420]],blue,.025,flip,.04);
  panel([[143,373],[177,390],[190,379],[232,429],[223,452],[180,418]],red,.093,flip,.012);
+ panel([[164,435],[192,449],[214,438],[254,485],[246,509],[207,487]],blue,.035,flip,.045);
+ panel([[164,435],[192,449],[214,438],[244,478],[235,495],[202,475]],red,.103,flip,.012);
  panel([[198,442],[240,465],[278,530],[350,597],[305,599],[250,550],[222,502]],blue,.04,flip,.045);
 }
 // Continuous white faceplate, with lens overlays rather than a protruding muzzle.
 panel([[244,257],[271,275],[302,319],[325,352],[350,367],[375,352],[398,319],[429,275],[456,257],[478,285],[495,326],[490,389],[471,443],[449,494],[430,550],[410,574],[382,588],[318,588],[290,574],[270,550],[251,494],[229,443],[210,389],[205,326],[222,285]],white,.095,false,.035);
 for(const flip of [false,true]){
- panel([[221,316],[248,309],[270,320],[277,351],[287,378],[311,408],[326,431],[326,443],[309,456],[285,466],[263,464],[242,448],[227,422],[216,388],[213,350],[218,331]],lens,.151,flip,.023);
+ panel([[221,310],[248,300],[270,320],[277,351],[287,378],[311,408],[332,431],[326,443],[309,456],[285,466],[263,464],[242,448],[227,422],[216,388],[213,350],[218,331]],lens,.151,flip,.023);
  panel([[313,247],[320,265],[329,321],[321,315],[307,278]],red,.16,flip,.012);
 }
 panel([[350,178],[374,207],[382,251],[376,310],[366,347],[350,365],[334,347],[324,310],[318,251],[326,207]],blue,.10,false,.075);
@@ -162,13 +164,15 @@ const jawSilver=new THREE.MeshStandardMaterial({color:0xc8d4e0,roughness:.28,met
 function seam(points,r=.008){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));helmet.add(new THREE.Mesh(new THREE.TubeGeometry(curve,40,r,8,false),black));}
 for(const sign of [-1,1]){seam([[0,.65,.18],[sign*.23,.61,.19],[sign*.42,.43,.22],[sign*.53,.12,.12],[sign*.51,-.12,-.12]]);const disk=new THREE.Mesh(new THREE.CylinderGeometry(.145,.17,.035,48),black);disk.rotation.z=-sign*Math.PI/2;disk.position.set(sign*.583,-.02,-.05);helmet.add(disk);const inner=new THREE.Mesh(new THREE.CylinderGeometry(.117,.137,.035,48),jawSilver);inner.rotation.z=-sign*Math.PI/2;inner.position.set(sign*.61,-.02,-.05);helmet.add(inner);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.084,.105,.022,48),blue);cap.rotation.z=-sign*Math.PI/2;cap.position.set(sign*.635,-.02,-.05);helmet.add(cap);}
 for(const sign of [-1,1]){seam([[sign*.12,.66,-.10],[sign*.28,.56,-.24],[sign*.43,.34,-.28],[sign*.51,.05,-.22]],.006);}
+// Rear armor seam, projected onto the actual shell surface.
+for(const sign of [-1,1]){const pts=[];for(let i=0;i<=24;i++){const a=.35+i/24*1.10,y=.20-.48*i/24,yn=(y-.025)/.69,f=1+.16*Math.max(0,yn)*(1-Math.abs(yn))-.10*Math.max(0,-yn),r=Math.sqrt(1-yn*yn)*f;pts.push([sign*.60*r*Math.sin(a),y,-.54*r*Math.cos(a)]);}seam(pts,.005);}
 modelReady=true;
 } catch(e){msg.textContent='3Dモデル生成失敗: '+e.message;mode.textContent='MODEL ERROR';}
 function drawWolf(cx,cy,w,h,roll,yaw,pitch){
  const W=canvas.clientWidth,H=canvas.clientHeight;if(!W||!H)return;
  if(renderer.domElement.width!==canvas.width||renderer.domElement.height!==canvas.height)renderer.setSize(canvas.width,canvas.height,false);
  cam3.left=-W/2;cam3.right=W/2;cam3.top=H/2;cam3.bottom=-H/2;cam3.position.z=2000;cam3.near=1000;cam3.far=3000;cam3.updateProjectionMatrix();
- helmet.position.set(cx-W/2,H/2-cy,0);helmet.scale.set(w*1.10,h*.87,(w+h)/2*1.04);helmet.rotation.set(-pitch,yaw,-roll,'ZXY');
+ helmet.position.set(cx-W/2,H/2-cy,0);helmet.scale.set(w*1.12,h*.89,(w+h)/2*1.07);helmet.rotation.set(-pitch,yaw,-roll,'ZXY');
  renderer.render(scene,cam3);ctx.drawImage(renderer.domElement,0,0,W,H);
 }
 document.querySelector('#camera').onclick=startCamera;
