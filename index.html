@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>HENSHIN CAM – VULCAN / SHOOTING WOLF v19</title>
+<title>HENSHIN CAM – VULCAN / SHOOTING WOLF v20</title>
 <style>
 :root{--cyan:#75eaff;--blue:#168bc9;--bg:#050b16}
 *{box-sizing:border-box}
@@ -27,7 +27,7 @@ button:disabled{opacity:.45}
 </head>
 <body>
 <main>
-<header><div><h1>HENSHIN CAM</h1><div class="sub">VULCAN / SHOOTING WOLF CONCEPT</div></div><div class="version">PROTOTYPE 19</div></header>
+<header><div><h1>HENSHIN CAM</h1><div class="sub">VULCAN / SHOOTING WOLF CONCEPT</div></div><div class="version">PROTOTYPE 20</div></header>
 <div class="stage" id="stage">
 <video id="video" autoplay playsinline muted></video>
 <canvas id="fx"></canvas>
@@ -41,7 +41,7 @@ button:disabled{opacity:.45}
 <button id="record">録画開始</button>
 <button id="save" disabled>録画停止・保存</button>
 </div>
-<p class="note">Ver.19では顔の位置・大きさ・傾きを検出して、丸みを加えた3Dポリゴンヘルメット（上下回転補正版）を追従させます。横向き・上下向きは顔の特徴点から推定します。初回は顔認識モデルの読み込みに数秒かかる場合があります。カメラと顔認識のため、HTTPS接続とインターネット通信が必要です。顔映像はこのページ内で処理し、サーバーには送信しません。</p>
+<p class="note">Ver.20では顔の位置・大きさ・傾きを検出して、丸みを加えた3Dポリゴンヘルメット（上下回転補正版）を追従させます。横向き・上下向きは顔の特徴点から推定します。初回は顔認識モデルの読み込みに数秒かかる場合があります。カメラと顔認識のため、HTTPS接続とインターネット通信が必要です。顔映像はこのページ内で処理し、サーバーには送信しません。</p>
 </main>
 <script type="module">
 import * as THREE from "https://esm.sh/three@0.169.0";
@@ -102,13 +102,15 @@ for(const [x,y,z,power] of [[-3,5,5,1.65],[4,1,2,.85],[-2,0,-4,1.25]]){const l=n
 const helmet=new THREE.Group();scene.add(helmet);
 let modelReady=false;
 try {
-const white=new THREE.MeshStandardMaterial({color:0xe9edf3,roughness:.30,metalness:.12});
-const blue=new THREE.MeshStandardMaterial({color:0x0754bd,roughness:.30,metalness:.32});
+const white=new THREE.MeshStandardMaterial({color:0xe9edf3,roughness:.27,metalness:.18});
+const blue=new THREE.MeshStandardMaterial({color:0x0754bd,roughness:.26,metalness:.38});
 const red=new THREE.MeshStandardMaterial({color:0xc92720,roughness:.35,metalness:.18});
 const black=new THREE.MeshStandardMaterial({color:0x11151c,roughness:.4});
 const silver=new THREE.MeshStandardMaterial({color:0x9bd4e9,roughness:.32,metalness:.25});
 function ell(rx,ry,rz,y,mat){const m=new THREE.Mesh(new THREE.SphereGeometry(1,64,40),mat);m.scale.set(rx,ry,rz);m.position.y=y;helmet.add(m);return m;}
-ell(.58,.67,.51,0,white);ell(.37,.065,.34,-.585,black);
+const shell=ell(.60,.69,.54,.025,white);
+const sp=shell.geometry.attributes.position;for(let i=0;i<sp.count;i++){const y=sp.getY(i),f=1+.07*Math.max(0,y)*(1-Math.abs(y));sp.setX(i,sp.getX(i)*f);sp.setZ(i,sp.getZ(i)*f);}sp.needsUpdate=true;shell.geometry.computeVertexNormals();
+ell(.34,.048,.32,-.60,black);
 const texCanvas=document.createElement('canvas');texCanvas.width=texCanvas.height=256;const t=texCanvas.getContext('2d');t.fillStyle='#124d78';t.fillRect(0,0,256,256);for(let j=-1;j<19;j++)for(let i=-1;i<19;i++){const x=i*16+(j%2)*8,y=j*14;const g=t.createRadialGradient(x-2,y-3,0,x,y,9);g.addColorStop(0,'#a6eaff');g.addColorStop(.45,'#389fce');g.addColorStop(1,'#155a88');t.fillStyle=g;t.strokeStyle='#195b83';t.lineWidth=1;t.beginPath();for(let k=0;k<6;k++){const a=Math.PI/3*k+Math.PI/6;const px=x+9*Math.cos(a),py=y+9*Math.sin(a);if(k===0)t.moveTo(px,py);else t.lineTo(px,py);}t.closePath();t.fill();t.stroke();}const tex=new THREE.CanvasTexture(texCanvas);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
 const lens=new THREE.MeshStandardMaterial({map:tex,color:0xffffff,roughness:.4,emissive:0x15618b,emissiveIntensity:.18});
 // Reference coordinates are traced approximately from the supplied frontal photograph.
@@ -151,14 +153,11 @@ for(const flip of [false,true]){
 }
 panel([[350,178],[374,207],[382,251],[376,310],[366,347],[350,365],[334,347],[324,310],[318,251],[326,207]],blue,.10,false,.075);
 panel([[343,365],[357,365],[357,402],[350,408],[343,402]],red,.16,false,.018);
-// Layered wolf jaw and silver fang accents.
-const jawSilver=new THREE.MeshStandardMaterial({color:0xc8d4e0,roughness:.32,metalness:.28});
-const jawDark=new THREE.MeshStandardMaterial({color:0x263344,roughness:.48});
-panel([[282,488],[315,507],[350,520],[385,507],[418,488],[405,539],[380,560],[350,568],[320,560],[295,539]],jawDark,.142,false,.025);
-for(const flip of [false,true]){
- panel([[282,485],[310,500],[326,523],[309,550],[303,521]],jawSilver,.178,flip,.025);
- panel([[319,535],[350,548],[350,580],[326,572],[306,552]],jawSilver,.165,flip,.024);
-}
+// Shallow chin contour following the same curved faceplate.
+const chinLine=new THREE.MeshStandardMaterial({color:0xbac5d1,roughness:.55});
+const chinPts=[[284,535],[303,560],[324,570],[350,568],[376,570],[397,560],[416,535]].map(([u,v])=>{const x=(u-350)/365,y=(350-v)/365;const z=.54*Math.sqrt(.09+Math.log1p(Math.exp(18*(1-(x/.64)**2-(y/.82)**2-.09)))/18)+.159;return new THREE.Vector3(x,y,z);});
+helmet.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(chinPts),40,.003,6,false),chinLine));
+const jawSilver=new THREE.MeshStandardMaterial({color:0xc8d4e0,roughness:.28,metalness:.34});
 // Side and crown seam details wrap around the ellipsoid.
 function seam(points,r=.008){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));helmet.add(new THREE.Mesh(new THREE.TubeGeometry(curve,40,r,8,false),black));}
 for(const sign of [-1,1]){seam([[0,.65,.18],[sign*.23,.61,.19],[sign*.42,.43,.22],[sign*.53,.12,.12],[sign*.51,-.12,-.12]]);const disk=new THREE.Mesh(new THREE.CylinderGeometry(.145,.17,.035,48),black);disk.rotation.z=-sign*Math.PI/2;disk.position.set(sign*.583,-.02,-.05);helmet.add(disk);const inner=new THREE.Mesh(new THREE.CylinderGeometry(.117,.137,.035,48),jawSilver);inner.rotation.z=-sign*Math.PI/2;inner.position.set(sign*.61,-.02,-.05);helmet.add(inner);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.084,.105,.022,48),blue);cap.rotation.z=-sign*Math.PI/2;cap.position.set(sign*.635,-.02,-.05);helmet.add(cap);}
